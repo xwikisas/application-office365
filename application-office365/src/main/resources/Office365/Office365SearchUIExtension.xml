@@ -163,7 +163,7 @@
       <async_enabled/>
     </property>
     <property>
-      <content>{{include document="Office365.Office365SearchUIExtensionGroovy" /}}</content>
+      <content>{{include reference="Office365.Office365SearchUIExtensionGroovy" /}}</content>
     </property>
     <property>
       <extensionPointId>org.xwiki.platform.search.widget</extensionPointId>
