@@ -20,18 +20,15 @@
 <project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/maven-v4_0_0.xsd">
   <modelVersion>4.0.0</modelVersion>
   <parent>
-    <groupId>com.xwiki.parent</groupId>
-    <artifactId>xwikisas-parent-platform</artifactId>
-    <version>15.10-6</version>
+    <groupId>com.xwiki.office365</groupId>
+    <artifactId>application-office365-parent</artifactId>
+    <version>1.13.5-SNAPSHOT</version>
   </parent>
-  <groupId>com.xwiki.office365</groupId>
   <artifactId>application-office365</artifactId>
-  <version>1.13.5-SNAPSHOT</version>
   <packaging>xar</packaging>
   <name>Office365 Integration</name>
   <description>Search OneDrive documents directly from XWiki. Embed Microsoft 365 documents into XWiki pages using their URL. The app can be purchased individually or part of the XWiki Pro package. Try it free.</description>
   <properties>
-    <licensing.version>1.32.4</licensing.version>
     <!-- The list of documents that have an implicit unlimited free license. The users can view these documents without
       buying a license or getting a trial license, but they cannot edit or delete them. -->
     <xwiki.extension.licensing.publicDocuments>
@@ -123,7 +120,7 @@
       <groupId>org.xwiki.contrib.showhide</groupId>
       <artifactId>showhide-macro</artifactId>
       <type>xar</type>
-      <version>2.2</version>
+      <version>${showhide.version}</version>
     </dependency>
     <dependency>
       <groupId>com.xwiki.pdfviewer</groupId>
@@ -132,33 +129,6 @@
       <version>2.7.2</version>
     </dependency>
   </dependencies>
-  <issueManagement>
-    <system>GitHub</system>
-    <url>https://github.com/xwikisas/application-office365/issues</url>
-  </issueManagement>
-  <scm>
-    <connection>scm:git:git://github.com/xwikisas/application-office365.git</connection>
-    <developerConnection>scm:git:git@github.com:xwikisas/application-office365.git</developerConnection>
-    <url>https://github.com/xwikisas/application-office365/tree/master</url>
-    <tag>HEAD</tag>
-  </scm>
-  <!-- Even though this repository is already declared in the parent POM, we still explicitly redeclare it for
-       convenience. This makes it simpler to build this project without having to declare this repository in one's own
-       Maven settings.xml file. In the future We may decide to remove this in the future and make it a rule to have the
-       XWiki SAS Nexus repository in one's settings.xml -->
-  <repositories>
-    <repository>
-      <id>public-store-releases</id>
-      <name>XWiki SAS Public Store Repository for Releases</name>
-      <url>https://nexus.xwiki.com/nexus/content/repositories/public-store-releases/</url>
-      <releases>
-        <enabled>true</enabled>
-      </releases>
-      <snapshots>
-        <enabled>false</enabled>
-      </snapshots>
-    </repository>
-  </repositories>
   <build>
     <plugins>
       <plugin>
