@@ -29,9 +29,6 @@
   <name>Office365 Integration</name>
   <description>Search OneDrive documents directly from XWiki. Embed Microsoft 365 documents into XWiki pages using their URL. The app can be purchased individually or part of the XWiki Pro package. Try it free.</description>
   <properties>
-    <!-- Name to display by the Extension Manager -->
-    <xwiki.extension.name>Office365 Integration (Pro)</xwiki.extension.name>
-    <xwiki.extension.category>application</xwiki.extension.category>
     <!-- The list of documents that have an implicit unlimited free license. The users can view these documents without
       buying a license or getting a trial license, but they cannot edit or delete them. -->
     <xwiki.extension.licensing.publicDocuments>
@@ -40,9 +37,12 @@
     <xwiki.extension.licensing.excludedDocuments>
       Office365.Office365Config
     </xwiki.extension.licensing.excludedDocuments>
+    <!-- Name to display by the Extension Manager -->
+    <xwiki.extension.name>Office365 Integration (Pro)</xwiki.extension.name>
     <!-- Don't run CLIRR here since there's no Java code. -->
     <xwiki.clirr.skip>true</xwiki.clirr.skip>
     <xwiki.revapi.skip>true</xwiki.revapi.skip>
+    <xwiki.extension.category>application</xwiki.extension.category>
     <!-- Components -->
     <xwiki.extension.components>
       org.xwiki.rendering.macro.Macro/office365
@@ -63,7 +63,7 @@
       <groupId>org.xwiki.contrib.showhide</groupId>
       <artifactId>showhide-macro</artifactId>
       <type>xar</type>
-      <version>2.2</version>
+      <version>${showhide.version}</version>
     </dependency>
     <dependency>
       <groupId>com.xwiki.pdfviewer</groupId>

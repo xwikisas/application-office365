@@ -30,6 +30,22 @@
   <name>Office365 Integration</name>
   <packaging>pom</packaging>
   <description>The parent POM of the Office365 Integration.</description>
+  <properties>
+    <licensing.version>1.32.4</licensing.version>
+    <showhide.version>2.2</showhide.version>
+  </properties>
+  <modules>
+    <module>application-office365-api</module>
+    <module>application-office365</module>
+  </modules>
+  <profiles>
+    <profile>
+      <id>integration-tests</id>
+      <modules>
+        <module>application-office365-test</module>
+      </modules>
+    </profile>
+  </profiles>
   <issueManagement>
     <system>GitHub</system>
     <url>https://github.com/xwikisas/application-office365/issues</url>
@@ -40,13 +56,6 @@
     <url>https://github.com/xwikisas/application-office365/tree/master</url>
     <tag>HEAD</tag>
   </scm>
-  <properties>
-    <licensing.version>1.32.4</licensing.version>
-  </properties>
-  <modules>
-    <module>application-office365-api</module>
-    <module>application-office365</module>
-  </modules>
   <!-- Even though this repository is already declared in the parent POM, we still explicitly redeclare it for
        convenience. This makes it simpler to build this project without having to declare this repository in one's own
        Maven settings.xml file. In the future We may decide to remove this in the future and make it a rule to have the
