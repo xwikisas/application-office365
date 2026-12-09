@@ -595,7 +595,7 @@ validateUrl(url);
 
 def validateUrl(url) {
   try {
-    if (url == null || stringtools.isEmpty(url)) {
+    if (url == null || url.isEmpty()) {
       return;
     }
     def validatedUrl = new URI(url)
