@@ -27,8 +27,8 @@
   <groupId>com.xwiki.office365</groupId>
   <artifactId>application-office365-parent</artifactId>
   <version>1.13.5-SNAPSHOT</version>
-  <name>Office365 Integration</name>
   <packaging>pom</packaging>
+  <name>Office365 Integration - Parent POM</name>
   <description>The parent POM of the Office365 Integration.</description>
   <properties>
     <licensing.version>1.32.4</licensing.version>
