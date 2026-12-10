@@ -35,6 +35,7 @@
     <showhide.version>2.2</showhide.version>
   </properties>
   <modules>
+    <module>application-office365-api</module>
     <module>application-office365</module>
   </modules>
   <profiles>
