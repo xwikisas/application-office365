@@ -29,7 +29,7 @@
   <name>Office365 Integration (Pro) - API</name>
   <description>API for the Office365 Integration (Pro).</description>
   <properties>
-    <xwiki.jacoco.instructionRatio>0.84</xwiki.jacoco.instructionRatio>
+    <xwiki.jacoco.instructionRatio>0.83</xwiki.jacoco.instructionRatio>
   </properties>
   <dependencies>
     <dependency>

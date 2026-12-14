@@ -75,7 +75,8 @@ public class Office365TestUtils
 
     /**
      * Send an authorization response to the Office365.OAuth page, from the browser, the way Microsoft Entra ID sends
-     * it back after the user logs in or cancels.
+     * it back after the user logs in or cancels. The response answers the pending authorization request, unless the
+     * parameters include a {@code state}.
      *
      * @param setup the generic test utilities
      * @param parameters the parameters of the response, e.g. {@code error} and {@code error_description}

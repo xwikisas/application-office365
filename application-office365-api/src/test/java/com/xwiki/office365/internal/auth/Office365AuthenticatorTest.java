@@ -238,6 +238,7 @@ class Office365AuthenticatorTest
         when(this.request.getParameterMap()).thenReturn(Map.of("error", new String[] {"access_denied"}));
         when(this.request.getParameter("error")).thenReturn("access_denied");
         when(this.request.getParameter("error_description")).thenReturn("AADSTS65004: User declined to consent");
+        when(this.request.getParameter("state")).thenReturn("state");
         this.sessionAttributes.put(SESSION_STATE, "state");
 
         assertFalse(this.authenticator.authenticate());
@@ -259,8 +260,36 @@ class Office365AuthenticatorTest
 
         assertFalse(this.authenticator.authenticate());
 
-        assertEquals("Unexpected authentication state, please retry", this.authenticator.getError());
+        assertIgnored();
+    }
+
+    @Test
+    void authorizationErrorWithUnexpectedState()
+    {
+        when(this.request.getMethod()).thenReturn("POST");
+        when(this.request.getParameterMap()).thenReturn(Map.of("error", new String[] {"access_denied"}));
+        when(this.request.getParameter("error")).thenReturn("access_denied");
+        when(this.request.getParameter("error_description")).thenReturn("Sign in again at https://example.com");
+        this.sessionAttributes.put(SESSION_STATE, "state");
+
+        // Not even once too many.
+        for (int i = 0; i < 5; i++) {
+            assertFalse(this.authenticator.authenticate());
+        }
+
+        assertIgnored();
+    }
+
+    /**
+     * Check that an authorization response that doesn't match the pending authorization request was ignored.
+     */
+    private void assertIgnored()
+    {
         assertFalse(this.authenticator.isAuthenticated());
+        assertNull(this.authenticator.getError());
+        assertNull(getSessionData());
+        // The pending authorization request can still be completed.
+        assertEquals("state", this.sessionAttributes.get(SESSION_STATE));
     }
 
     @Test

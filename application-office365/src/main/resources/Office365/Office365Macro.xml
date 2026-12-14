@@ -718,6 +718,7 @@ if (url!=null &amp;&amp; url!="") {
       println """\n{{pdfviewer file="${embedLink}" width="${escapedWidth}" height="${escapedHeight}" /}}\n"""
     }
    } else {
+    validateUrl(embedLink);
     println """{{html clean=false}}&lt;iframe src="${escapetool.xml(embedLink)}" width="${escapetool.xml(width)}" height="${escapetool.xml(height)}"&gt;&lt;/iframe&gt;{{/html}}"""
    }
  } else {

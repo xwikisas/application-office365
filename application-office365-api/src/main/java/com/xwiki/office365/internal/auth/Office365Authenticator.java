@@ -256,6 +256,10 @@ public class Office365Authenticator
         HttpServletRequest request = xcontext.getRequest();
         HttpSession session = request.getSession();
         String expectedState = (String) session.getAttribute(SESSION_STATE);
+        if (expectedState == null || !expectedState.equals(request.getParameter(PARAM_STATE))) {
+            this.logger.debug("Step 2b: Ignoring an authentication response with an unexpected state");
+            return false;
+        }
         session.removeAttribute(SESSION_STATE);
 
         String error = request.getParameter(PARAM_ERROR);
@@ -265,11 +269,6 @@ public class Office365Authenticator
             this.logger.debug("Step 2b: Authentication failed: [{}] - [{}]", error, description);
             recordFailedAttempt(StringUtils.defaultIfBlank(description, StringUtils.defaultIfBlank(error,
                 "No authorization code received")));
-            return false;
-        }
-        if (expectedState == null || !expectedState.equals(request.getParameter(PARAM_STATE))) {
-            this.logger.debug("Step 2b: Authentication failed: unexpected state");
-            recordFailedAttempt("Unexpected authentication state, please retry");
             return false;
         }
 
