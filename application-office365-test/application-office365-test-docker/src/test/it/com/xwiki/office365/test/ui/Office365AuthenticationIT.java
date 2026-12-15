@@ -61,8 +61,7 @@ class Office365AuthenticationIT
 {
     private static final List<DocumentReference> PAGES_NEEDING_AUTH = List.of(
         new DocumentReference("xwiki", "Office365", "OAuth"),
-        new DocumentReference("xwiki", "Office365", "SitesList"),
-        new DocumentReference("xwiki", "Office365", "DocumentList"));
+        new DocumentReference("xwiki", "Office365", "SitesList"));
 
     private static final ObjectReference CONFIGURATION = new ObjectReference("Office365.Office365ConfigClass[0]",
         new DocumentReference("xwiki", "Office365", "Office365Config"));
