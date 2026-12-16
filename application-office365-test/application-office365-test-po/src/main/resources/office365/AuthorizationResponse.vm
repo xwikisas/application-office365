@@ -18,13 +18,16 @@
 ## 02110-1301 USA, or see the FSF site: http://www.fsf.org.
 ## ---------------------------------------------------------------------------
 ## A form sending, to the Office365.OAuth page, the authorization response passed in the query string, the way
-## Microsoft Entra ID sends it back after the user logs in or cancels. See Office365TestUtils, which wraps it in a
-## velocity macro.
+## Microsoft Entra ID sends it back after the user logs in or cancels, with the state of the pending authorization
+## request unless the query string has one. See Office365TestUtils, which wraps it in a velocity macro.
 {{html clean="false"}}
 <form id="authorizationResponse" method="post" action="$xwiki.getURL('Office365.OAuth')">
 #foreach ($name in $request.parameterNames)
 <label>$escapetool.xml($name)
 <input type="text" name="$escapetool.xml($name)" value="$!escapetool.xml($request.getParameter($name))"/></label>
+#end
+#if (!$request.state)
+<input type="hidden" name="state" value="$!escapetool.xml($request.getSession().getAttribute('office365.auth.state'))"/>
 #end
 <input type="submit" value="Send"/>
 </form>

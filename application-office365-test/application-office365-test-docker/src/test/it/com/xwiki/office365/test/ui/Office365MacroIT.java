@@ -160,6 +160,11 @@ class Office365MacroIT
         // Embed another document. Its edit link is not an HTTP URL, so the "View" link is not displayed.
         embed(setup, page, 0, OTHER_EMBED_URL, "javascript:alert(1)");
         assertSynchronizedDocument(macro, OTHER_EMBED_URL, null);
+
+        // A document whose embed link is not an HTTP URL is not displayed, like the url parameter.
+        embed(setup, page, 0, "javascript:alert(1)", EDIT_URL);
+        assertFalse(macro.hasIframe());
+        assertThat(macro.getText(), containsString(INVALID_URL));
     }
 
     @Test

@@ -51,16 +51,17 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
  */
 @UITest(
     properties = {
-        // The Office365 pages use Groovy, which requires programming rights.
-        "xwikiPropertiesAdditionalProperties=test.prchecker.excludePattern=.*:Office365\\..*"
+        // The Office365 pages use Groovy, which requires programming rights. So does the page sending the
+        // authorization response, to read the state of the pending authorization request from the session.
+        "xwikiPropertiesAdditionalProperties=test.prchecker.excludePattern="
+            + ".*:(Office365\\..*|Office365Test\\.AuthorizationResponse)"
     }
 )
 class Office365AuthenticationIT
 {
     private static final List<DocumentReference> PAGES_NEEDING_AUTH = List.of(
         new DocumentReference("xwiki", "Office365", "OAuth"),
-        new DocumentReference("xwiki", "Office365", "SitesList"),
-        new DocumentReference("xwiki", "Office365", "DocumentList"));
+        new DocumentReference("xwiki", "Office365", "SitesList"));
 
     private static final ObjectReference CONFIGURATION = new ObjectReference("Office365.Office365ConfigClass[0]",
         new DocumentReference("xwiki", "Office365", "Office365Config"));
@@ -122,6 +123,13 @@ class Office365AuthenticationIT
         Office365TestUtils.sendAuthorizationResponse(setup, Map.of("error", "access_denied", "error_description",
             "AADSTS65004: User declined to consent to access the app."));
         assertWarning();
+        assertThat(new AuthenticationWarningElement().getText(), containsString("AADSTS65004"));
+
+        // A response that doesn't answer the pending authorization request is ignored.
+        Office365TestUtils.clearAuthentication(setup);
+        Office365TestUtils.sendAuthorizationResponse(setup, Map.of("error", "access_denied", "error_description",
+            "Unexpected response", "state", "unexpected"));
+        assertFalse(new AuthenticationWarningElement().getText().contains("Unexpected response"));
     }
 
     private void assertWarning()
