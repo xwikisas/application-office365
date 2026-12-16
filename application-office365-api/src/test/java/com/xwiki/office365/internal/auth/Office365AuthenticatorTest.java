@@ -116,7 +116,8 @@ class Office365AuthenticatorTest
         HttpSession session = mock(HttpSession.class);
         when(this.request.getSession()).thenReturn(session);
         when(this.request.getSession(false)).thenReturn(session);
-        when(session.getAttribute(anyString())).then(invocation -> this.sessionAttributes.get(invocation.getArgument(0)));
+        when(session.getAttribute(anyString()))
+            .then(invocation -> this.sessionAttributes.get(invocation.getArgument(0)));
         doAnswer(invocation -> this.sessionAttributes.put(invocation.getArgument(0), invocation.getArgument(1)))
             .when(session).setAttribute(anyString(), any());
         doAnswer(invocation -> this.sessionAttributes.remove(invocation.getArgument(0))).when(session)
@@ -158,12 +159,28 @@ class Office365AuthenticatorTest
         assertThat(url.getValue(), containsString("redirect_uri=https%3A%2F%2Fwiki.example.com%2Fxwiki%2Fbin%2Fview"
             + "%2FOffice365%2FOAuth"));
         // Coming back to the page must not clear the authentication again.
-        assertEquals("https://wiki.example.com:8080/xwiki/bin/view/Space/Page?", this.sessionAttributes.get(SESSION_REDIRECT));
+        assertEquals("https://wiki.example.com:8080/xwiki/bin/view/Space/Page?",
+            this.sessionAttributes.get(SESSION_REDIRECT));
         assertEquals(true,
             this.executionContext.getProperty(URLSecurityManager.BYPASS_DOMAIN_SECURITY_CHECK_CONTEXT_PROPERTY));
         // The redirect counts as a failed attempt, to prevent redirect loops, but it's not an error.
         assertEquals(1, getSessionData().getFailedAttempts());
         assertNull(this.authenticator.getError());
+    }
+
+    @Test
+    void authenticateAgainAfterRedirectInSameRequest() throws Exception
+    {
+        configure();
+        assertFalse(this.authenticator.authenticate());
+        Object state = this.sessionAttributes.get(SESSION_STATE);
+
+        // E.g. a second macro on the same page: the pending authorization must be left untouched.
+        assertFalse(this.authenticator.authenticate());
+
+        verify(this.response).sendRedirect(anyString());
+        assertEquals(state, this.sessionAttributes.get(SESSION_STATE));
+        assertEquals(1, getSessionData().getFailedAttempts());
     }
 
     @Test
@@ -186,7 +203,8 @@ class Office365AuthenticatorTest
         assertFalse(this.authenticator.authenticate());
 
         verify(this.response, never()).sendRedirect(anyString());
-        assertEquals("The Office365 tenant, client id and secret must be configured", this.authenticator.getError());
+        assertEquals("IllegalStateException: The Office365 tenant, client id and secret must be configured",
+            this.authenticator.getError());
     }
 
     @Test
@@ -195,11 +213,13 @@ class Office365AuthenticatorTest
         configure();
         when(this.request.getParameter("noredirect")).thenReturn("1");
         for (int i = 0; i < 4; i++) {
+            newRequest();
             assertFalse(this.authenticator.authenticate());
         }
         when(this.request.getParameter("noredirect")).thenReturn(null);
 
         // The authentication stops, without redirecting anymore.
+        newRequest();
         assertFalse(this.authenticator.authenticate());
         verify(this.response, never()).sendRedirect(anyString());
         assertEquals("Too many failed authentication attempts", this.authenticator.getError());
@@ -210,6 +230,7 @@ class Office365AuthenticatorTest
 
         // Until the authentication is cleared.
         when(this.request.getParameter("clearAuth")).thenReturn("1");
+        newRequest();
         assertFalse(this.authenticator.authenticate());
         verify(this.response).sendRedirect(anyString());
         assertEquals(1, getSessionData().getFailedAttempts());
@@ -319,6 +340,14 @@ class Office365AuthenticatorTest
         when(this.configuration.getTenant()).thenReturn("tenant-id");
         when(this.configuration.getClientId()).thenReturn("client-id");
         when(this.configuration.getSecret()).thenReturn("secret");
+    }
+
+    /**
+     * Start a new request in the same session.
+     */
+    private void newRequest()
+    {
+        this.executionContext.removeProperty("office365.auth.authorizationStarted");
     }
 
     private Office365SessionData getSessionData()

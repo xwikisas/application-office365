@@ -45,6 +45,7 @@ if (!services.office365.authenticate()) {
   def driveURL = "https://graph.microsoft.com/v1.0/sites?search=site"
  def res = services.office365.getGraphApiData(driveURL)
  if (res.error) {
+   // Inlined `renderErrorFromResponse()` to not include another document here.
    println "{{error}}${services.rendering.escape(services.localization.render('office365.searchsite.error') + ' ' + res.error.message, doc.getSyntax())}{{/error}}"
  }
  for (item in res.value) {

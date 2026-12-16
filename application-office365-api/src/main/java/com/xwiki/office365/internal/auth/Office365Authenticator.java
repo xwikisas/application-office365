@@ -92,6 +92,12 @@ public class Office365Authenticator
      */
     private static final String CONTEXT_ACCESS_TOKEN = "office365.auth.accessToken";
 
+    /**
+     * Execution context property set once the authorization was started for the current request. Starting it again
+     * would replace the pending state with one the browser never receives, since only the first redirect is sent.
+     */
+    private static final String CONTEXT_AUTHORIZATION_STARTED = "office365.auth.authorizationStarted";
+
     private static final String PARAM_CODE = "code";
 
     private static final String PARAM_ERROR = "error";
@@ -122,6 +128,7 @@ public class Office365Authenticator
      * <li>otherwise the user is redirected to the Azure AD login page, unless the {@code noredirect} request parameter
      * is set.</li>
      * </ul>
+     * Once the authorization was started for the current request, the next calls do nothing and return {@code false}.
      * The flow stops after too many failed attempts, until the authentication is cleared. The reason of the last
      * failure is available with {@link #getError()}.
      *
@@ -131,12 +138,11 @@ public class Office365Authenticator
     {
         XWikiContext xcontext = this.contextProvider.get();
         HttpServletRequest request = xcontext.getRequest();
-        if (request == null) {
-            this.logger.debug("No request available, cannot authenticate");
+        if (request == null || getContextProperty(CONTEXT_AUTHORIZATION_STARTED) != null) {
+            this.logger.debug("No request available or the authorization was already started for it, doing nothing");
             return false;
         }
 
-        // This allows to clear the authentication before retrying.
         if (StringUtils.isNotEmpty(request.getParameter(PARAM_CLEAR_AUTH))) {
             clearAuthentication();
         }
@@ -235,7 +241,6 @@ public class Office365Authenticator
                 data.setTokenCache(application.tokenCache().serialize());
                 storeSessionData(data);
             }
-            // Keep the token for the next Graph API calls of the current request.
             setContextProperty(CONTEXT_ACCESS_TOKEN, result.accessToken());
             return result.accessToken();
         } catch (Exception e) {
@@ -310,17 +315,18 @@ public class Office365Authenticator
             return result;
         } catch (Exception e) {
             this.logger.debug("Exception while acquiring token: [{}]", ExceptionUtils.getRootCauseMessage(e));
-            recordFailedAttempt(getReason(e));
+            recordFailedAttempt(ExceptionUtils.getRootCauseMessage(e));
         }
         return null;
     }
 
     private void redirectToAuthorization(XWikiContext xcontext)
     {
+        // Set first, so that a failure to start the authorization isn't counted again by the next calls either.
+        setContextProperty(CONTEXT_AUTHORIZATION_STARTED, true);
         HttpServletRequest request = xcontext.getRequest();
         HttpSession session = request.getSession();
 
-        // Remember where to come back to once the authentication is done, unless we're on the callback page itself.
         XWikiDocument currentDoc = xcontext.getDoc();
         if (currentDoc == null
             || !AUTH_PAGE.equals(currentDoc.getDocumentReference().getLocalDocumentReference()))
@@ -341,7 +347,7 @@ public class Office365Authenticator
         } catch (Exception e) {
             this.logger.debug("Failed to build the authorization URL. Cause: [{}]",
                 ExceptionUtils.getRootCauseMessage(e));
-            recordFailedAttempt(getReason(e));
+            recordFailedAttempt(ExceptionUtils.getRootCauseMessage(e));
             return;
         }
 
@@ -432,16 +438,6 @@ public class Office365Authenticator
     {
         DocumentReference authPage = new DocumentReference(AUTH_PAGE, new WikiReference(xcontext.getWikiId()));
         return xcontext.getWiki().getExternalURL(authPage, "view", null, null, xcontext);
-    }
-
-    /**
-     * @return the message of the root cause, which is the most meaningful for the user (e.g. the AADSTS error returned
-     *     by Azure AD), without the exception class name
-     */
-    private static String getReason(Throwable e)
-    {
-        return StringUtils.defaultIfBlank(ExceptionUtils.getRootCause(e).getMessage(),
-            ExceptionUtils.getRootCauseMessage(e));
     }
 
     private Office365SessionData getSessionData()

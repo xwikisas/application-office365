@@ -199,7 +199,6 @@ public class GraphApiClient
         if (url == null) {
             return CompletableFuture.completedFuture(error("Unknown SharePoint site"));
         }
-        // Never send the access token of the user anywhere else than to the Graph API.
         if (!url.startsWith(GRAPH_URL)) {
             this.logger.warn("Refusing to query a URL outside of the Graph API: [{}]", url);
             return CompletableFuture.completedFuture(error("Only Microsoft Graph API URLs are allowed"));
