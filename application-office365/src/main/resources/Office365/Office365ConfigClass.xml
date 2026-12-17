@@ -91,7 +91,7 @@
       <contenttype>---</contenttype>
       <customDisplay/>
       <disabled>0</disabled>
-      <editor>Text</editor>
+      <editor>PureText</editor>
       <name>sites</name>
       <number>5</number>
       <picker>0</picker>
