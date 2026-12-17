@@ -22,7 +22,7 @@
   <parent>
     <groupId>com.xwiki.office365</groupId>
     <artifactId>application-office365-parent</artifactId>
-    <version>1.14.0-RC-1</version>
+    <version>1.14.0-RC-2-SNAPSHOT</version>
   </parent>
   <artifactId>application-office365-test</artifactId>
   <packaging>pom</packaging>
