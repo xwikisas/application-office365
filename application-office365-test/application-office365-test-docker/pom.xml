@@ -22,7 +22,7 @@
   <parent>
     <groupId>com.xwiki.office365</groupId>
     <artifactId>application-office365-test</artifactId>
-    <version>1.13.5-SNAPSHOT</version>
+    <version>1.14.0-RC-1</version>
   </parent>
   <artifactId>application-office365-test-docker</artifactId>
   <!-- TODO: Move to use "functional-test" in the future when http://jira.codehaus.org/browse/MNG-1911 is fixed, see http://jira.xwiki.org/jira/browse/XWIKI-7683 -->
