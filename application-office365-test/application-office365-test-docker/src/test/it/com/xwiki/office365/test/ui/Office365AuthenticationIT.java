@@ -21,6 +21,7 @@ package com.xwiki.office365.test.ui;
 
 import java.util.List;
 import java.util.Map;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 import org.junit.jupiter.api.BeforeAll;
@@ -40,6 +41,7 @@ import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.containsString;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 /**
  * Tests that the pages requiring the authentication on Microsoft 365 fail gracefully when it fails. The Microsoft 365
@@ -82,12 +84,14 @@ class Office365AuthenticationIT
     void notConfigured(TestUtils setup) throws Exception
     {
         // The Microsoft 365 connection information is not configured.
-        Map<String, String> properties = setup.rest().<org.xwiki.rest.model.jaxb.Object>get(CONFIGURATION)
+        Map<String, Property> properties = setup.rest().<org.xwiki.rest.model.jaxb.Object>get(CONFIGURATION)
             .getProperties().stream()
-            .collect(Collectors.toMap(Property::getName, property -> String.valueOf(property.getValue())));
-        for (String name : List.of("tenant", "clientid", "secret")) {
-            assertEquals("", properties.get(name), name);
+            .collect(Collectors.toMap(Property::getName, Function.identity()));
+        for (String name : List.of("tenant", "clientid")) {
+            assertEquals("", properties.get(name).getValue(), name);
         }
+        // The secret is a password, whose value the REST API doesn't expose.
+        assertNull(properties.get("secret").getValue());
 
         // The other tests may have already failed the authentication in this browser session.
         Office365TestUtils.clearAuthentication(setup);

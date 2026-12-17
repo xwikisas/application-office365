@@ -80,11 +80,12 @@
       <number>3</number>
       <picker>0</picker>
       <prettyName>secret</prettyName>
-      <size>60</size>
+      <size>30</size>
+      <storageType>Clear</storageType>
       <unmodifiable>0</unmodifiable>
       <validationMessage/>
       <validationRegExp/>
-      <classType>com.xpn.xwiki.objects.classes.StringClass</classType>
+      <classType>com.xpn.xwiki.objects.classes.PasswordClass</classType>
     </secret>
     <sites>
       <contenttype>---</contenttype>
